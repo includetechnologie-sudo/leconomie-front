@@ -441,6 +441,9 @@ export default async function ArticlePage({
         {/* ── Sidebar ── */}
         <aside className="space-y-6">
 
+          {/* Bouton chaîne WhatsApp */}
+          <WhatsAppChannelButton variant="banner" />
+
           {/* ZONE 1 — Actuellement en kiosque */}
           <div className="border border-gray-200 rounded-xl overflow-hidden">
             <div className={`text-center py-2.5 px-4 ${isPremium ? "bg-[#c9a84c] text-black" : "bg-red-600 text-white"}`}>
