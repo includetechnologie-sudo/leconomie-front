@@ -48,7 +48,9 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://leconomie.info";
+  // Toujours l'URL de production : ces emails partent vers de vrais clients, même si cette
+  // route est appelée depuis un environnement de dev local (où SITE_URL vaudrait localhost).
+  const siteUrl = "https://leconomie.info";
   let emailsSent = 0;
 
   // Envoi par lots de 10 avec pause de 30s entre chaque lot (limite Gmail)

@@ -51,8 +51,9 @@ export async function consumeMagicLinkToken(token: string): Promise<string | nul
 
 export async function sendMagicLinkEmail(email: string, name: string, token: string, context?: { titre?: string }) {
   try {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://leconomie.info";
-    const link = `${siteUrl}/api/auth/lien-magique?token=${token}`;
+    // Toujours l'URL de production : cet email part vers un vrai client, même si cette
+    // route est appelée depuis un environnement de dev local (où SITE_URL vaudrait localhost).
+    const link = `https://leconomie.info/api/auth/lien-magique?token=${token}`;
 
     const transporter = nodemailer.createTransport({
       host: process.env.SMTP_HOST,

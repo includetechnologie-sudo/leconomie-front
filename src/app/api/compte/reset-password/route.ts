@@ -67,8 +67,9 @@ export async function POST(req: NextRequest) {
   tokens[token] = { email: sub.email, token, expiresAt: Date.now() + 3600_000 };
   await writeTokens(tokens);
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://leconomie.info";
-  const resetLink = `${siteUrl}/reset-password?token=${token}`;
+  // Toujours l'URL de production : cet email part vers un vrai client, même si cette
+  // route est appelée depuis un environnement de dev local (où SITE_URL vaudrait localhost).
+  const resetLink = `https://leconomie.info/reset-password?token=${token}`;
 
   // Envoi email
   try {

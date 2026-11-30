@@ -43,7 +43,9 @@ export async function sendInvoiceEmail(data: InvoiceData) {
       minute: "2-digit",
     });
 
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://leconomie.info";
+    // Toujours l'URL de production : cet email part vers un vrai client, même si cette
+    // route est appelée depuis un environnement de dev local (où SITE_URL vaudrait localhost).
+    const siteUrl = "https://leconomie.info";
     const amountFormatted = new Intl.NumberFormat("fr-FR").format(data.amount);
 
     let subject: string;
