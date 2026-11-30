@@ -120,6 +120,13 @@ function buildEmail(article: {
         <span style="background:#fff;color:#dc2626;font-size:10px;font-weight:bold;padding:4px 10px;border-radius:20px;text-transform:uppercase;">${category}</span>
       </div>
 
+      <!-- Chaîne WhatsApp -->
+      <div style="padding:20px 24px 0;text-align:center;">
+        <a href="https://whatsapp.com/channel/0029VaUB4BFC1FuBLlYWpF1f" style="background:#25D366;color:#fff;padding:12px 32px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:13px;display:inline-block;">
+          📱 Abonnez-vous à notre chaîne WhatsApp
+        </a>
+      </div>
+
       <!-- Content -->
       <div style="padding:32px 24px;">
         ${journalHtml}

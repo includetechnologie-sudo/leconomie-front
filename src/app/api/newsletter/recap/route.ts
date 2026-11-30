@@ -109,6 +109,11 @@ function buildRecapEmail(articles: Article[], dateStr: string, journalHtml: stri
       <div style="background:#1f2937;padding:12px 24px;text-align:center;">
         <span style="color:#fff;font-size:13px;font-weight:bold;letter-spacing:1px;">NEWSLETTER DU ${dateStr}</span>
       </div>
+      <div style="padding:20px 24px 0;text-align:center;">
+        <a href="https://whatsapp.com/channel/0029VaUB4BFC1FuBLlYWpF1f" style="background:#25D366;color:#fff;padding:12px 32px;border-radius:8px;font-weight:bold;text-decoration:none;font-size:13px;display:inline-block;">
+          📱 Abonnez-vous à notre chaîne WhatsApp
+        </a>
+      </div>
       <div style="padding:24px;">
         <table width="100%" cellpadding="0" cellspacing="0" border="0">
           ${journalHtml}
