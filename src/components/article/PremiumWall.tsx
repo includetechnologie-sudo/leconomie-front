@@ -1,5 +1,6 @@
 import Link from "next/link";
 import BuyArticleButton from "./BuyArticleButton";
+import WhatsAppChannelButton from "@/components/shared/WhatsAppChannelButton";
 
 interface Props {
   // Chapô seul : le texte réservé aux abonnés ne doit jamais être envoyé au navigateur
@@ -25,6 +26,11 @@ export default function PremiumWall({ preview, slug, title }: Props) {
         className="prose prose-lg max-w-none prose-headings:font-bold prose-a:text-red-600 prose-img:rounded-lg"
         dangerouslySetInnerHTML={{ __html: preview }}
       />
+
+      {/* Incitation chaîne WhatsApp */}
+      <div className="my-5">
+        <WhatsAppChannelButton label="Abonnez-vous à notre chaîne WhatsApp" />
+      </div>
 
       {/* Zone floutée courte — effet visuel uniquement, construit à partir du chapô */}
       <div className="relative mt-2 overflow-hidden" style={{ maxHeight: "80px" }}>

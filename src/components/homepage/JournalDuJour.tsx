@@ -3,6 +3,7 @@ import Link from "next/link";
 import { graphqlFetch } from "@/lib/graphql-fetch";
 import { GET_JOURNAUX } from "@/graphql/queries";
 import type { JournalWP } from "@/lib/types";
+import WhatsAppChannelButton from "@/components/shared/WhatsAppChannelButton";
 
 export default async function JournalDuJour() {
   let journal: JournalWP | null = null;
@@ -21,6 +22,9 @@ export default async function JournalDuJour() {
 
   return (
     <section className="max-w-7xl mx-auto px-4 mt-10">
+      <div className="mb-3">
+        <WhatsAppChannelButton variant="banner" />
+      </div>
       <div className="flex flex-col lg:flex-row border border-gray-200 bg-white">
 
         {/* Partie gauche — Journal */}

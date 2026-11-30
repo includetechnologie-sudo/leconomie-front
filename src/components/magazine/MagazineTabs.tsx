@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import PaymentMethodSelector, { MOBILE_MONEY_COUNTRIES, type PaymentMethod, type CountryOption } from "@/components/payment/PaymentMethodSelector";
 import ArchivesSection from "@/components/magazine/ArchivesSection";
+import WhatsAppChannelButton from "@/components/shared/WhatsAppChannelButton";
 
 interface Quotidien {
   id: string;
@@ -257,6 +258,9 @@ export default function MagazineTabs({ quotidiens, magazines, isConnected, hasSu
       {/* ── ONGLET QUOTIDIEN ── */}
       {tab === "quotidien" && (
         <div>
+          <div className="mb-6">
+            <WhatsAppChannelButton variant="banner" />
+          </div>
           {!latest ? (
             <p className="text-center text-gray-500 py-12">Aucun journal disponible pour le moment.</p>
           ) : (

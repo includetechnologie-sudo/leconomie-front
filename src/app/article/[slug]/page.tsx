@@ -21,6 +21,7 @@ import { ORGANIZATION_ID, ORGANIZATION_LOGO, isRedactionAuthor } from "@/lib/org
 import { rubriqueHref } from "@/lib/categories";
 import type { Metadata } from "next";
 import { toPublicUrls } from "@/lib/public-url";
+import WhatsAppChannelButton from "@/components/shared/WhatsAppChannelButton";
 
 interface Banner {
   id: string;
@@ -182,6 +183,10 @@ export default async function ArticlePage({
     || post.tags?.nodes?.some(t => t.name.toLowerCase() === "premium")
     || false;
   const showWall = isPremium && !hasPremiumAccess;
+
+  // Chapô (1er paragraphe) isolé pour afficher le bouton WhatsApp juste après, sous le titre
+  const chapeau = getPreview(post.content);
+  const contentApresChapeau = chapeau ? post.content.replace(chapeau, "") : post.content;
 
   let related: RelatedPost[] = [];
   if (category) {
@@ -372,12 +377,23 @@ export default async function ArticlePage({
           {showWall ? (
             <PremiumWall preview={getPreview(post.content)} slug={post.slug} title={post.title} />
           ) : (
-            <div
-              className={`${isPremium ? "paywall " : ""}prose prose-lg max-w-none prose-headings:font-bold prose-img:rounded-lg ${
-                isPremium ? "prose-a:text-[#c9a84c]" : "prose-a:text-red-600"
-              }`}
-              dangerouslySetInnerHTML={{ __html: post.content }}
-            />
+            <>
+              {chapeau && (
+                <div
+                  className="prose prose-lg max-w-none prose-headings:font-bold mb-5"
+                  dangerouslySetInnerHTML={{ __html: chapeau }}
+                />
+              )}
+              <div className="mb-6">
+                <WhatsAppChannelButton label="Abonnez-vous à notre chaîne WhatsApp" />
+              </div>
+              <div
+                className={`${isPremium ? "paywall " : ""}prose prose-lg max-w-none prose-headings:font-bold prose-img:rounded-lg ${
+                  isPremium ? "prose-a:text-[#c9a84c]" : "prose-a:text-red-600"
+                }`}
+                dangerouslySetInnerHTML={{ __html: contentApresChapeau }}
+              />
+            </>
           )}
 
           {/* Barre newsletter inline */}
