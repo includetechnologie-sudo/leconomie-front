@@ -7,6 +7,7 @@ import type { JournalWP, MagazineWP } from "@/lib/types";
 import { PLAN_LABELS, PLAN_RIGHTS, daysUntilExpiry, isPast } from "@/lib/subscription";
 import type { Plan } from "@/lib/subscription";
 import type { Achat } from "@/lib/abonnes";
+import { getMonthKey, getMonthLabel } from "@/lib/french-date";
 
 interface Props {
   user: { name: string; email: string; roles: string[]; plan?: string; ref?: string; expiresAt?: number };
@@ -520,24 +521,7 @@ function AccessRestreint({ message }: { message: string }) {
 }
 
 // Sous-composant : journaux/magazines regroupés par mois
-const MOIS_FR = [
-  "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
-];
-
-function getMonthKey(dateStr: string): string {
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) return `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}`;
-  const yearMatch = dateStr.match(/(\d{4})/);
-  return yearMatch ? `${yearMatch[1]}-00` : "0000-00";
-}
-
-function getMonthLabel(key: string): string {
-  const [year, month] = key.split("-");
-  const m = parseInt(month, 10);
-  if (isNaN(m) || m < 0 || m > 11) return year;
-  return `${MOIS_FR[m]} ${year}`;
-}
+// (getMonthKey/getMonthLabel parsent le texte français de WordPress — voir @/lib/french-date)
 
 // Pluriel irrégulier : un journal → des journaux (pas "journals")
 function pluralLabel(type: "journal" | "magazine", count: number): string {

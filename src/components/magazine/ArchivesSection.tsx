@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { getMonthKey, getMonthLabel } from "@/lib/french-date";
 
 interface ArchiveItem {
   id: string;
@@ -22,28 +23,8 @@ interface Props {
   onBuy?: (item: ArchiveItem) => void;
 }
 
-const MOIS_FR = [
-  "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
-  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
-];
-
-function getMonthKey(dateStr: string): string {
-  const d = new Date(dateStr);
-  if (!isNaN(d.getTime())) {
-    return `${d.getFullYear()}-${String(d.getMonth()).padStart(2, "0")}`;
-  }
-  const match = dateStr.match(/(\d{1,2})[/-](\w+)[/-](\d{4})/);
-  if (match) return `${match[3]}-${match[2]}`;
-  const yearMatch = dateStr.match(/(\d{4})/);
-  return yearMatch ? `${yearMatch[1]}-00` : "0000-00";
-}
-
-function getMonthLabel(key: string): string {
-  const [year, month] = key.split("-");
-  const m = parseInt(month, 10);
-  if (isNaN(m) || m < 0 || m > 11) return year;
-  return `${MOIS_FR[m]} ${year}`;
-}
+// getMonthKey/getMonthLabel parsent le texte français de WordPress ("18 Décembre 2026") —
+// voir @/lib/french-date.
 
 function groupByMonth(items: ArchiveItem[]): Map<string, ArchiveItem[]> {
   const map = new Map<string, ArchiveItem[]>();
