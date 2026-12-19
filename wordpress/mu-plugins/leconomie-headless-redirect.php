@@ -14,6 +14,20 @@ if (!defined('ABSPATH')) {
 }
 
 add_action('template_redirect', function () {
+    // Fichiers statiques (médias uploadés, assets du thème/plugins, feeds…) : ne JAMAIS les
+    // rediriger, même si la requête traverse WordPress (fichier absent du disque, ou CDN
+    // Hostinger qui normalise la requête — query string/méthode — avant d'atteindre PHP).
+    // Sans ça, chaque image manquante ou mal mise en cache renvoie la page d'accueil en HTML
+    // au lieu de l'image, et l'optimiseur d'images Next.js échoue sur tout le site.
+    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    if (
+        str_starts_with($path, '/wp-content/') ||
+        str_starts_with($path, '/wp-includes/') ||
+        preg_match('#\.(jpe?g|png|gif|webp|avif|svg|ico|css|js|mjs|woff2?|ttf|eot|otf|pdf|mp4|mp3|zip|json)$#i', $path)
+    ) {
+        return;
+    }
+
     // Administration, rédacteurs connectés, aperçus, AJAX, cron, REST et GraphQL : on ne touche à rien
     if (is_admin() || is_user_logged_in() || is_preview() || wp_doing_ajax() || wp_doing_cron()) {
         return;
@@ -25,7 +39,6 @@ add_action('template_redirect', function () {
         return; // formulaires, plugins (newsletter…) et URL techniques à paramètres
     }
 
-    $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
     // Sitemaps Rank Math et robots.txt : lus par le frontend Next (/sitemaps/…)
     if (preg_match('#(sitemap|\.xml$|\.xsl$|robots\.txt$)#i', $path)) {
         return;
