@@ -14,16 +14,28 @@ export const MOIS_FR_LABEL = [
   "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre",
 ];
 
+// Version sans accents de MOIS_FR (même index), pour rattraper les textes saisis sans accent
+// ("Aout") ou dont les accents sont en Unicode décomposé (NFD, ex. copié depuis un Mac).
+function stripDiacritics(s: string): string {
+  return s.normalize("NFD").replace(/[̀-ͯ]/g, "");
+}
+const MOIS_FR_ASCII = MOIS_FR.map(stripDiacritics);
+
 // Clé "année-mois" (ex. "2026-11" pour décembre) servant à regrouper/trier par mois.
 // "-99" signale une date qu'on n'a pas réussi à interpréter du tout (jamais confondue avec
 // janvier, dont l'index est 0).
 export function getMonthKey(dateStr: string | null | undefined): string {
-  const str = dateStr || "";
+  // .normalize("NFC") : WordPress renvoie parfois les mois accentués en Unicode décomposé
+  // (ex. "é" = "e" + accent combinant), ce qui casse à la fois la regex ci-dessous et la
+  // comparaison avec MOIS_FR — d'où des journaux qui retombaient dans le dossier générique "2026".
+  const str = (dateStr || "").normalize("NFC");
 
   // Format WordPress : "Vendredi 18 Décembre 2026" ou "Jeudi 1er Janvier 2026"
   const texte = str.match(/(\d{1,2})(?:er)?\s+([A-Za-zÀ-ÖØ-öø-ÿ]+)\s+(\d{4})/);
   if (texte) {
-    const moisIndex = MOIS_FR.indexOf(texte[2].toLowerCase());
+    const moisTexte = texte[2].toLowerCase();
+    let moisIndex = MOIS_FR.indexOf(moisTexte);
+    if (moisIndex < 0) moisIndex = MOIS_FR_ASCII.indexOf(stripDiacritics(moisTexte));
     if (moisIndex >= 0) return `${texte[3]}-${String(moisIndex).padStart(2, "0")}`;
   }
 
