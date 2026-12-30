@@ -96,6 +96,7 @@ export default function MainMenu() {
                 <li key={item.href} className="relative group shrink-0">
                   <Link
                     href={item.href}
+                    prefetch={false}
                     className={`flex items-center gap-1 px-3 h-12 text-[13px] font-semibold uppercase tracking-wide border-b-2 transition-colors whitespace-nowrap
                       ${item.highlight
                         ? "text-red-600 border-red-600"

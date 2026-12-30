@@ -69,12 +69,14 @@ export default async function JournalDuJour() {
             <div className="flex gap-3 flex-wrap">
               <Link
                 href="/abonnement"
+                prefetch={false}
                 className="inline-block bg-red-600 text-white text-sm font-bold px-5 py-2.5 rounded hover:bg-red-700 transition"
               >
                 S&apos;abonner maintenant
               </Link>
               <Link
                 href="/connexion"
+                prefetch={false}
                 className="inline-block border border-gray-300 text-gray-700 text-sm font-bold px-5 py-2.5 rounded hover:bg-gray-50 transition"
               >
                 Se connecter

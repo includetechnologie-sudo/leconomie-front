@@ -13,30 +13,34 @@ function loadOneSignal() {
   script.onload = () => {
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     window.OneSignalDeferred.push(async (OneSignal: OneSignalType) => {
-      await OneSignal.init({
-        appId: APP_ID,
-        safari_web_id: "",
-        notifyButton: { enable: false },
-        promptOptions: {
-          slidedown: {
-            prompts: [
-              {
-                type: "push",
-                autoPrompt: true,
-                text: {
-                  actionMessage: "Recevez les dernières actualités économiques de la zone CEMAC directement sur votre appareil.",
-                  acceptButton: "Activer",
-                  cancelButton: "Plus tard",
+      try {
+        await OneSignal.init({
+          appId: APP_ID,
+          safari_web_id: "",
+          notifyButton: { enable: false },
+          promptOptions: {
+            slidedown: {
+              prompts: [
+                {
+                  type: "push",
+                  autoPrompt: true,
+                  text: {
+                    actionMessage: "Recevez les dernières actualités économiques de la zone CEMAC directement sur votre appareil.",
+                    acceptButton: "Activer",
+                    cancelButton: "Plus tard",
+                  },
+                  delay: {
+                    pageViews: 2,
+                    timeDelay: 10,
+                  },
                 },
-                delay: {
-                  pageViews: 2,
-                  timeDelay: 10,
-                },
-              },
-            ],
+              ],
+            },
           },
-        },
-      });
+        });
+      } catch {
+        // App OneSignal pas encore activée pour le Web Push côté tableau de bord : on n'affiche rien.
+      }
     });
   };
   document.head.appendChild(script);

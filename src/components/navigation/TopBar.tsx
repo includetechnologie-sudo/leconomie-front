@@ -18,7 +18,7 @@ export default function TopBar() {
 
           <a href="#" className="hover:text-gray-300 transition">Newsletter</a>
           <a href="#" className="hover:text-gray-300 transition">Publicité</a>
-          <Link href="/contact" className="hover:text-gray-300 transition">Contact</Link>
+          <Link href="/contact" prefetch={false} className="hover:text-gray-300 transition">Contact</Link>
 
           {/* Numéro WhatsApp cliquable */}
           <a

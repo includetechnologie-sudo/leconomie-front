@@ -24,7 +24,7 @@ export default function HeaderAccount() {
 
   return (
     <>
-      <Link href="/connexion"
+      <Link href="/connexion" prefetch={false}
         className="border border-gray-300 text-gray-700 px-4 py-2 rounded text-sm font-medium hover:bg-gray-50 transition flex items-center gap-2">
         <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
@@ -32,7 +32,7 @@ export default function HeaderAccount() {
         </svg>
         Se connecter
       </Link>
-      <Link href="/abonnement"
+      <Link href="/abonnement" prefetch={false}
         className="bg-red-600 text-white px-5 py-2 rounded text-sm font-bold hover:bg-red-700 transition flex items-center gap-2">
         <svg width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>

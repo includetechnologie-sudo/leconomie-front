@@ -27,6 +27,7 @@ function formatDate(d: string) {
 export default function HeroSliderClient({ posts }: Props) {
   const [current, setCurrent] = useState(0);
   const [animating, setAnimating] = useState(false);
+  const [paused, setPaused] = useState(false);
 
   const goTo = useCallback((index: number) => {
     if (animating) return;
@@ -40,11 +41,12 @@ export default function HeroSliderClient({ posts }: Props) {
   const prev = useCallback(() => goTo((current - 1 + posts.length) % posts.length), [current, goTo, posts.length]);
   const next = useCallback(() => goTo((current + 1) % posts.length), [current, goTo, posts.length]);
 
-  // Auto-avance toutes les 6 secondes
+  // Auto-avance toutes les 6 secondes, sauf pendant le survol (pour ne pas changer l'article sous le curseur)
   useEffect(() => {
+    if (paused) return;
     const timer = setInterval(next, 6000);
     return () => clearInterval(timer);
-  }, [next]);
+  }, [next, paused]);
 
   if (!posts.length || !posts[current]) return (
     <div className="relative h-full rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center min-h-[400px]">
@@ -63,7 +65,11 @@ export default function HeroSliderClient({ posts }: Props) {
   const isPremium = post.tags?.nodes?.some(t => t.name.toLowerCase() === "premium") ?? false;
 
   return (
-    <div className="relative h-full rounded-lg overflow-hidden group">
+    <div
+      className="relative h-full rounded-lg overflow-hidden group"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
       {/* Image avec transition */}
       <div
         style={{
