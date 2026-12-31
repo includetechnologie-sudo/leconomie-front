@@ -47,7 +47,7 @@ export default async function ArticlesPremiumPage() {
           <h1 className="text-4xl font-bold uppercase">Articles Premium</h1>
         </div>
         <p className="text-gray-500 text-sm mt-2 max-w-2xl">
-          Nos analyses, enquêtes et décryptages exclusifs. Accessibles avec un abonnement, ou à l&apos;unité pour 200 FCFA (48h).
+          Nos analyses, enquêtes et décryptages exclusifs. Accessibles avec un abonnement, ou à l&apos;unité pour 200 FCFA (72h).
         </p>
       </div>
 

@@ -146,7 +146,7 @@ export default async function ArticlePage({
     } catch { /* cookie invalide */ }
   }
 
-  // Vérifie aussi l'achat unitaire (48h)
+  // Vérifie aussi l'achat unitaire (72h)
   if (!hasPremiumAccess && userEmail) {
     try {
       const achatsFile = path.join(process.cwd(), "data", "achats-articles.json");

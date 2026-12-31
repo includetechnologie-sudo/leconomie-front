@@ -65,7 +65,7 @@ export default function BuyArticleButton({ slug, title }: Props) {
           <span className="text-sm font-bold text-[#c9a84c]">Acheter cet article</span>
         </div>
         <p className="text-lg font-bold text-[#c9a84c]">200 FCFA</p>
-        <p className="text-[10px] text-gray-500 mt-0.5">Accès valide 48 heures</p>
+        <p className="text-[10px] text-gray-500 mt-0.5">Accès valide 72 heures</p>
       </button>
     );
   }
@@ -73,7 +73,7 @@ export default function BuyArticleButton({ slug, title }: Props) {
   return (
     <div className="w-full border-2 border-[#c9a84c] rounded-xl px-4 py-4 bg-[#c9a84c]/5">
       <p className="text-sm font-bold text-center text-[#c9a84c] mb-3">
-        Acheter cet article — 200 FCFA (48h)
+        Acheter cet article — 200 FCFA (72h)
       </p>
 
       {/* Email */}

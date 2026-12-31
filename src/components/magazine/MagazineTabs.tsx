@@ -630,31 +630,25 @@ export default function MagazineTabs({ quotidiens, magazines, isConnected, hasSu
 }
 
 function AchatJournalModal({ journal, onClose }: { journal: Quotidien; onClose: () => void }) {
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("mobile");
   const [country, setCountry] = useState<CountryOption>(MOBILE_MONEY_COUNTRIES[0]);
+  const [countryOpen, setCountryOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
   async function handleAchat() {
-    if (!email || !name) { setError("Veuillez remplir tous les champs."); return; }
-    if (method === "mobile" && !phone) { setError("Veuillez renseigner votre numéro."); return; }
+    if (!phone) { setError("Veuillez renseigner votre numéro."); return; }
     setError("");
     setLoading(true);
     try {
-      const fullPhone = method === "mobile" ? `${country.dial}${phone}` : "";
-      const res = await fetch("/api/achat/initier", {
+      const res = await fetch("/api/journal/acheter-telephone", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          email, name, phone: fullPhone,
+          phone: `${country.dial}${phone}`,
           id: Number(journal.id),
-          type: "journal",
           titre: journal.titre,
           amount: journal.prix,
-          paymentMethod: method,
         }),
       });
       const data = await res.json();
@@ -679,7 +673,7 @@ function AchatJournalModal({ journal, onClose }: { journal: Quotidien; onClose: 
             <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
           </svg>
         </button>
-        <p className="text-xs font-bold uppercase tracking-widest text-red-600 mb-1">Achat numérique</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-red-600 mb-1">Lecture numérique</p>
         <h2 className="font-serif text-lg font-bold mb-1 leading-snug">{journal.titre}</h2>
         <p className="text-sm text-gray-500 mb-4">{journal.num} · {formatDate(journal.date)}</p>
 
@@ -690,23 +684,51 @@ function AchatJournalModal({ journal, onClose }: { journal: Quotidien; onClose: 
           </div>
           <div className="text-right">
             <p className="text-xs text-gray-500 mb-0.5">Accès immédiat</p>
-            <p className="text-xs font-semibold text-green-600">✓ PDF sécurisé</p>
+            <p className="text-xs font-semibold text-green-600">✓ Valable à vie</p>
           </div>
         </div>
 
-        <div className="space-y-3 mb-4">
-          <input type="text" placeholder="Votre nom" value={name} onChange={e => setName(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-red-500" />
-          <input type="email" placeholder="Votre email" value={email} onChange={e => setEmail(e.target.value)}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-red-500" />
-          <PaymentMethodSelector
-            method={method}
-            onMethodChange={setMethod}
-            country={country}
-            onCountryChange={setCountry}
-            phone={phone}
-            onPhoneChange={setPhone}
-          />
+        <p className="text-xs text-gray-500 mb-2">Entrez votre numéro Mobile Money — il vous servira aussi à retrouver ce numéro plus tard.</p>
+        <div className="relative mb-4">
+          <div className="flex border border-gray-200 rounded-lg overflow-hidden focus-within:border-red-500 focus-within:ring-1 focus-within:ring-red-200">
+            <button
+              type="button"
+              onClick={() => setCountryOpen(!countryOpen)}
+              className="flex items-center gap-1 px-3 py-2.5 bg-gray-50 border-r border-gray-200 text-sm hover:bg-gray-100 transition shrink-0"
+            >
+              <span className="text-base">{country.flag}</span>
+              <span className="text-gray-600 font-medium">+{country.dial}</span>
+              <svg width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24" className="text-gray-400">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </button>
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+              placeholder="6XX XX XX XX"
+              className="flex-1 px-3 py-2.5 text-sm focus:outline-none min-w-0"
+              autoFocus
+            />
+          </div>
+          {countryOpen && (
+            <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-lg max-h-48 overflow-y-auto">
+              {MOBILE_MONEY_COUNTRIES.map((c) => (
+                <button
+                  key={c.code}
+                  type="button"
+                  onClick={() => { setCountry(c); setCountryOpen(false); }}
+                  className={`w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-red-50 transition text-left ${
+                    c.code === country.code ? "bg-red-50 text-red-600 font-medium" : "text-gray-700"
+                  }`}
+                >
+                  <span className="text-base">{c.flag}</span>
+                  <span className="flex-1">{c.name}</span>
+                  <span className="text-gray-400 text-xs">+{c.dial}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {error && <p className="text-red-600 text-xs mb-3">{error}</p>}
@@ -716,14 +738,16 @@ function AchatJournalModal({ journal, onClose }: { journal: Quotidien; onClose: 
           {loading ? "Redirection…" : `Acheter — ${formatPrice(journal.prix)}`}
         </button>
 
-        <div className="border-t pt-3 text-center">
-          <p className="text-xs text-gray-400 mb-1">Accès illimité à tous les numéros ?</p>
-          <a href="/abonnement" className="text-xs font-bold text-red-600 hover:underline">
-            Découvrir nos abonnements →
-          </a>
+        <div className="border-t pt-3 text-center space-y-1">
+          <p className="text-xs text-gray-400">
+            Déjà acheté un numéro ? <Link href="/retrouver-mon-journal" className="font-bold text-red-600 hover:underline">Retrouver mon journal</Link>
+          </p>
+          <p className="text-xs text-gray-400">
+            Accès illimité à tous les numéros ? <Link href="/abonnement" className="font-bold text-red-600 hover:underline">Découvrir nos abonnements →</Link>
+          </p>
         </div>
 
-        <p className="text-xs text-gray-400 text-center mt-3">Paiement sécurisé via MyCoolPay · Mobile Money &amp; Carte bancaire</p>
+        <p className="text-xs text-gray-400 text-center mt-3">Paiement sécurisé via MyCoolPay · Mobile Money</p>
       </div>
     </div>
   );

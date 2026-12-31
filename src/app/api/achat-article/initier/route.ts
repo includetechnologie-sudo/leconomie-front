@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
     const body: Record<string, unknown> = {
       transaction_amount: 200,
       transaction_currency: "XAF",
-      transaction_reason: titre ? `Achat article – ${titre}` : `Achat article L'Economie (48h)`,
+      transaction_reason: titre ? `Achat article – ${titre}` : `Achat article L'Economie (72h)`,
       app_transaction_ref: reference,
       customer_name: name || email.split("@")[0],
       customer_email: email,

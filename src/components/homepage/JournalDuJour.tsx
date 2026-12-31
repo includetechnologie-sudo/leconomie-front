@@ -82,6 +82,13 @@ export default async function JournalDuJour() {
                 Se connecter
               </Link>
             </div>
+            <Link
+              href="/retrouver-mon-journal"
+              prefetch={false}
+              className="inline-block text-red-600 text-xs font-semibold mt-3 hover:underline"
+            >
+              Déjà acheté un journal ? Retrouvez-le avec votre numéro →
+            </Link>
           </div>
         </div>
 

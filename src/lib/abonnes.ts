@@ -15,6 +15,9 @@ export interface Subscriber {
   commentaire?: string;
   autoRenew?: boolean;
   achats?: Achat[];
+  // Renseigné pour les comptes créés via la lecture rapide du journal par téléphone
+  // (voir @/lib/phone-identity) — ces comptes n'ont pas de vrai email.
+  phone?: string;
 }
 
 export type Achat =

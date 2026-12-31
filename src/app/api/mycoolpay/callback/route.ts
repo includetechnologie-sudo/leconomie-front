@@ -8,8 +8,9 @@ import type { Plan } from "@/lib/subscription";
 import { PLAN_DURATION_DAYS, PLAN_AMOUNTS, buildAccessCookie } from "@/lib/subscription";
 import { sendInvoiceEmail } from "@/lib/invoice-email";
 import { createMagicLinkToken, sendMagicLinkEmail } from "@/lib/magic-link";
+import { isSyntheticPhoneEmail } from "@/lib/phone-identity";
 
-type PendingAchat = { email: string; name: string; type: "journal" | "magazine"; id: number; titre: string };
+type PendingAchat = { email: string; name: string; type: "journal" | "magazine"; id: number; titre: string; phone?: string };
 type PendingAbonnement = { email: string; name: string; type: "abonnement"; plan: Plan };
 type PendingArticle = { email: string; slug: string; titre?: string; type: "article" };
 type PendingEntry = PendingAchat | PendingAbonnement | PendingArticle;
@@ -198,11 +199,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true });
     }
 
-    // ── Achat unitaire article (48h) ────────────────────────────────────────
+    // ── Achat unitaire article (72h) ────────────────────────────────────────
     if (pending.type === "article") {
       const { slug, titre } = pending as PendingArticle;
       const now = new Date();
-      const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+      const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000);
       const displayTitre = titre || slug;
 
       const achatsFile = path.join(process.cwd(), "data", "achats-articles.json");
@@ -245,9 +246,10 @@ export async function POST(req: NextRequest) {
     }
 
     // ── Achat unitaire journal / magazine ────────────────────────────────────
-    const { id, type, titre } = pending as PendingAchat;
+    const { id, type, titre, phone } = pending as PendingAchat;
+    const isPhoneAccount = isSyntheticPhoneEmail(email);
 
-    savePaiement({ email, reference, titre, id, type, amount: body.transaction_amount, paymentMethod });
+    savePaiement({ email, reference, titre, id, type, amount: body.transaction_amount, paymentMethod, phone });
 
     const abonnes = await readAbonnes();
     const idx = abonnes.findIndex((a) => a.email.toLowerCase() === email.toLowerCase());
@@ -261,6 +263,7 @@ export async function POST(req: NextRequest) {
       if (!dejaAchete) {
         existing.achats = [...(existing.achats || []), achat];
         abonnes[idx] = existing;
+        if (phone) abonnes[idx].phone = phone;
         await writeAbonnes(abonnes);
       }
     } else {
@@ -272,30 +275,35 @@ export async function POST(req: NextRequest) {
         expiresAt: 0,
         createdAt: Date.now(),
         achats: [achat],
+        phone,
       });
       await writeAbonnes(abonnes);
     }
 
     await deletePending(reference);
 
-    const displayName = name || email.split("@")[0];
-    const achatAmount = Number(body.transaction_amount) || 0;
-    Promise.resolve().then(() => sendAchatEmail(email, displayName, titre, id));
-    Promise.resolve().then(() => sendInvoiceEmail({
-      type: "achat",
-      email,
-      name: displayName,
-      itemType: type,
-      titre,
-      amount: achatAmount,
-      reference,
-    }));
+    // Les comptes "lecture par téléphone" n'ont pas de vraie adresse — inutile (et bruyant
+    // dans les logs SMTP) de tenter de leur envoyer reçu, newsletter ou lien magique.
+    if (!isPhoneAccount) {
+      const displayName = name || email.split("@")[0];
+      const achatAmount = Number(body.transaction_amount) || 0;
+      Promise.resolve().then(() => sendAchatEmail(email, displayName, titre, id));
+      Promise.resolve().then(() => sendInvoiceEmail({
+        type: "achat",
+        email,
+        name: displayName,
+        itemType: type,
+        titre,
+        amount: achatAmount,
+        reference,
+      }));
 
-    // Pour les achats de journal : inscription newsletter + email de création de compte
-    if (type === "journal") {
-      Promise.resolve().then(() => subscribeToNewsletter(email));
-      if (isNewUser) {
-        Promise.resolve().then(() => sendAccountCreationEmail(email, displayName, titre));
+      // Pour les achats de journal : inscription newsletter + email de création de compte
+      if (type === "journal") {
+        Promise.resolve().then(() => subscribeToNewsletter(email));
+        if (isNewUser) {
+          Promise.resolve().then(() => sendAccountCreationEmail(email, displayName, titre));
+        }
       }
     }
 
@@ -347,11 +355,11 @@ export async function GET(req: NextRequest) {
     if (pending) {
       const name = "name" in pending ? pending.name : email.split("@")[0];
 
-      // Achat article (48h) — redirection après paiement
+      // Achat article (72h) — redirection après paiement
       if (pending.type === "article") {
         const { slug, titre } = pending as PendingArticle;
         const now = new Date();
-        const expiresAt = new Date(now.getTime() + 48 * 60 * 60 * 1000);
+        const expiresAt = new Date(now.getTime() + 72 * 60 * 60 * 1000);
         const displayTitre = titre || slug;
 
         if (!alreadyProcessed) {
@@ -425,10 +433,11 @@ export async function GET(req: NextRequest) {
       }
 
       // Achat unitaire
-      const { id, type, titre } = pending as PendingAchat;
+      const { id, type, titre, phone } = pending as PendingAchat;
+      const isPhoneAccount = isSyntheticPhoneEmail(email);
 
       if (!alreadyProcessed) {
-        savePaiement({ email, reference, titre, id, type });
+        savePaiement({ email, reference, titre, id, type, phone });
 
         const abonnes = await readAbonnes();
         const idx = abonnes.findIndex((a) => a.email.toLowerCase() === email.toLowerCase());
@@ -441,6 +450,7 @@ export async function GET(req: NextRequest) {
           if (!dejaAchete) {
             existing.achats = [...(existing.achats || []), achat];
             abonnes[idx] = existing;
+            if (phone) abonnes[idx].phone = phone;
             await writeAbonnes(abonnes);
           }
         } else {
@@ -452,27 +462,31 @@ export async function GET(req: NextRequest) {
             expiresAt: 0,
             createdAt: Date.now(),
             achats: [achat],
+            phone,
           });
           await writeAbonnes(abonnes);
         }
 
         await deletePending(reference);
-        const displayName = name || email.split("@")[0];
-        Promise.resolve().then(() => sendAchatEmail(email, displayName, titre, id));
-        Promise.resolve().then(() => sendInvoiceEmail({
-          type: "achat",
-          email,
-          name: displayName,
-          itemType: type,
-          titre,
-          amount: type === "magazine" ? 1000 : 200,
-          reference,
-        }));
 
-        if (type === "journal") {
-          Promise.resolve().then(() => subscribeToNewsletter(email));
-          if (isNewUser) {
-            Promise.resolve().then(() => sendAccountCreationEmail(email, displayName, titre));
+        if (!isPhoneAccount) {
+          const displayName = name || email.split("@")[0];
+          Promise.resolve().then(() => sendAchatEmail(email, displayName, titre, id));
+          Promise.resolve().then(() => sendInvoiceEmail({
+            type: "achat",
+            email,
+            name: displayName,
+            itemType: type,
+            titre,
+            amount: type === "magazine" ? 1000 : 200,
+            reference,
+          }));
+
+          if (type === "journal") {
+            Promise.resolve().then(() => subscribeToNewsletter(email));
+            if (isNewUser) {
+              Promise.resolve().then(() => sendAccountCreationEmail(email, displayName, titre));
+            }
           }
         }
       }
